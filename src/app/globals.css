@@ -1,0 +1,219 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #101418;
+  --ink-soft: #4a5560;
+  --mist: #eef1f3;
+  --stone: #d7dde3;
+  --surface: #f7f9fa;
+  --surface-strong: #ffffff;
+  --line: #c8d0d8;
+  --teal: #0b6b6e;
+  --teal-deep: #074f52;
+  --teal-soft: rgba(11, 107, 110, 0.12);
+  --signal: #1a7f83;
+  --warn: #9a3412;
+  --glow: rgba(11, 107, 110, 0.22);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  color: var(--ink);
+  background-color: #e6ebef;
+  background-image:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.55), transparent 42%),
+    linear-gradient(180deg, #f4f7f8 0%, #e4eaef 48%, #d9e1e7 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 47px,
+      rgba(16, 20, 24, 0.03) 47px,
+      rgba(16, 20, 24, 0.03) 48px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 47px,
+      rgba(16, 20, 24, 0.03) 47px,
+      rgba(16, 20, 24, 0.03) 48px
+    );
+  background-attachment: fixed;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(11, 107, 110, 0.22);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(12px, -8px, 0);
+  }
+}
+
+.rise {
+  animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rise-delay-1 {
+  animation-delay: 0.08s;
+}
+
+.rise-delay-2 {
+  animation-delay: 0.16s;
+}
+
+.rise-delay-3 {
+  animation-delay: 0.24s;
+}
+
+.fade {
+  animation: fade-in 0.35s ease-out both;
+}
+
+.atmosphere {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: -20% auto auto -10%;
+  width: min(70vw, 640px);
+  height: min(70vw, 640px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(11, 107, 110, 0.16), transparent 68%);
+  animation: drift 18s ease-in-out infinite alternate;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.atmosphere::after {
+  content: "";
+  position: absolute;
+  right: -12%;
+  bottom: -18%;
+  width: min(55vw, 520px);
+  height: min(55vw, 520px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 20, 24, 0.08), transparent 70%);
+  animation: drift 22s ease-in-out infinite alternate-reverse;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold tracking-wide transition;
+  background: var(--teal);
+  color: #f4fbfb;
+}
+
+.btn-primary:hover {
+  background: var(--teal-deep);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition;
+  color: var(--ink-soft);
+}
+
+.btn-ghost:hover {
+  background: rgba(16, 20, 24, 0.05);
+  color: var(--ink);
+}
+
+.surface {
+  background: color-mix(in srgb, var(--surface-strong) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  backdrop-filter: blur(10px);
+}
+
+.input {
+  @apply w-full rounded-lg px-3.5 py-3 text-sm outline-none transition;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--glow);
+}
+
+.input::placeholder {
+  color: #8a96a1;
+}
+
+.label {
+  @apply mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em];
+  color: var(--ink-soft);
+}
+
+.bot-row {
+  @apply block w-full text-left transition;
+  border-bottom: 1px solid var(--line);
+  padding: 1.15rem 0;
+}
+
+.bot-row:hover .bot-row-title {
+  color: var(--teal-deep);
+}
+
+.bot-row:last-child {
+  border-bottom: 0;
+}
