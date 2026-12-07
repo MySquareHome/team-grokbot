@@ -7,7 +7,6 @@ import type { Role } from "@/lib/types";
 
 type SheetRow = {
   role: Role;
-  password: string;
   usernames: string[];
 };
 
@@ -38,9 +37,8 @@ export function LoginForm({ sheet }: { sheet: SheetRow[] }) {
     });
   }
 
-  function fill(user: string, pass: string) {
+  function fillUsername(user: string) {
     setUsername(user);
-    setPassword(pass);
     setError(null);
   }
 
@@ -105,16 +103,16 @@ export function LoginForm({ sheet }: { sheet: SheetRow[] }) {
               <li key={row.role}>
                 <div className="font-semibold text-[var(--ink)]">
                   {ROLE_LABELS[row.role]}
-                  <span className="ml-2 font-normal text-[var(--ink-soft)]">
-                    · {row.password}
-                  </span>
                 </div>
+                <p className="mt-0.5 text-xs text-[var(--ink-soft)]">
+                  Password from your team sheet / bound secrets — never shown here.
+                </p>
                 <div className="mt-1 flex flex-wrap gap-2">
                   {row.usernames.map((u) => (
                     <button
                       key={u}
                       type="button"
-                      onClick={() => fill(u, row.password)}
+                      onClick={() => fillUsername(u)}
                       className="rounded-md border border-[var(--line)] bg-white/70 px-2 py-1 text-xs font-medium text-[var(--ink)] transition hover:border-[var(--teal)]"
                     >
                       {u}

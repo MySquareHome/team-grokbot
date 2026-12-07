@@ -1,16 +1,68 @@
+import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { findUserById } from "./users";
 import type { SessionUser } from "./types";
 
 export const SESSION_COOKIE = "msh_tg_session";
 
-type CookiePayload = { id: string };
+type CookiePayload = { id: string; v: 1 };
 
+/**
+ * Session HMAC key from env. Published hosts must bind SESSION_SECRET.
+ * Local/dev uses a non-production fallback so the VM can preview without secrets.
+ */
+export function getSessionSecret(): string | null {
+  const fromEnv = process.env.SESSION_SECRET?.trim();
+  if (fromEnv) return fromEnv;
+  if (process.env.NODE_ENV === "production") return null;
+  return "local-dev-only-session-secret";
+}
+
+function sign(payloadB64: string, secret: string): string {
+  return createHmac("sha256", secret).update(payloadB64).digest("base64url");
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ba.length !== bb.length) return false;
+  return timingSafeEqual(ba, bb);
+}
+
+/** Build a signed, tamper-evident session cookie value. */
+export function sessionCookieValue(user: SessionUser): string {
+  const secret = getSessionSecret();
+  if (!secret) {
+    throw new Error("SESSION_SECRET is required to create sessions");
+  }
+  const payload: CookiePayload = { id: user.id, v: 1 };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url",
+  );
+  return `${payloadB64}.${sign(payloadB64, secret)}`;
+}
+
+/**
+ * Parse and verify a signed session cookie.
+ * Rejects missing, unsigned, or tampered values.
+ */
 export function parseSessionValue(raw: string | undefined): SessionUser | null {
   if (!raw) return null;
+  const secret = getSessionSecret();
+  if (!secret) return null;
+
+  const dot = raw.indexOf(".");
+  if (dot <= 0 || dot === raw.length - 1) return null;
+
+  const payloadB64 = raw.slice(0, dot);
+  const signature = raw.slice(dot + 1);
+  if (!safeEqual(sign(payloadB64, secret), signature)) return null;
+
   try {
-    const data = JSON.parse(raw) as CookiePayload;
-    if (!data?.id) return null;
+    const data = JSON.parse(
+      Buffer.from(payloadB64, "base64url").toString("utf8"),
+    ) as CookiePayload;
+    if (!data?.id || data.v !== 1) return null;
     return findUserById(data.id);
   } catch {
     return null;
@@ -20,10 +72,6 @@ export function parseSessionValue(raw: string | undefined): SessionUser | null {
 export async function getSession(): Promise<SessionUser | null> {
   const jar = await cookies();
   return parseSessionValue(jar.get(SESSION_COOKIE)?.value);
-}
-
-export function sessionCookieValue(user: SessionUser): string {
-  return JSON.stringify({ id: user.id } satisfies CookiePayload);
 }
 
 export const COOKIE_OPTIONS = {

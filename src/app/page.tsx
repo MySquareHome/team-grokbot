@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/LoginForm";
 import { getSession } from "@/lib/session";
-import { DEMO_LOGIN_SHEET } from "@/lib/users";
+import { DEMO_ACCOUNT_SHEET } from "@/lib/users";
 
 export default async function LoginPage() {
   const session = await getSession();
@@ -35,7 +35,7 @@ export default async function LoginPage() {
             <p className="mt-1.5 mb-6 text-sm text-[var(--ink-soft)]">
               Use your username and password.
             </p>
-            <LoginForm sheet={DEMO_LOGIN_SHEET} />
+            <LoginForm sheet={DEMO_ACCOUNT_SHEET} />
           </div>
         </section>
       </div>

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { COOKIE_OPTIONS, SESSION_COOKIE, sessionCookieValue } from "@/lib/session";
+import {
+  COOKIE_OPTIONS,
+  getSessionSecret,
+  SESSION_COOKIE,
+  sessionCookieValue,
+} from "@/lib/session";
 import { authenticate } from "@/lib/users";
 
 export async function POST(req: Request) {
@@ -16,6 +21,13 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: "Username and password required" },
       { status: 400 },
+    );
+  }
+
+  if (!getSessionSecret()) {
+    return NextResponse.json(
+      { error: "Server session secret is not configured" },
+      { status: 503 },
     );
   }
 
