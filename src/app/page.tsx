@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { LoginForm } from "@/components/LoginForm";
+import { AuthForms } from "@/components/AuthForms";
 import { getSession } from "@/lib/session";
 import { DEMO_ACCOUNT_SHEET } from "@/lib/users";
 
@@ -19,7 +19,7 @@ export default async function LoginPage() {
           </h1>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-[var(--ink-soft)]">
             Team Assist — your granted bots on Dave&apos;s single seat. Sign in
-            with your account; you only see what your role is allowed to use.
+            or create an account; you only see what your role is allowed to use.
           </p>
           <p className="mt-8 max-w-sm text-sm leading-relaxed text-[var(--ink-soft)]">
             Admin includes Job Costing. Only Dave manages grants. Bot replies are
@@ -30,12 +30,13 @@ export default async function LoginPage() {
         <section className="rise rise-delay-1">
           <div className="surface rounded-2xl p-6 sm:p-8">
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-[var(--ink)]">
-              Sign in
+              Welcome
             </h2>
             <p className="mt-1.5 mb-6 text-sm text-[var(--ink-soft)]">
-              Use your username and password.
+              Create your own password, or sign in if you already have an
+              account.
             </p>
-            <LoginForm sheet={DEMO_ACCOUNT_SHEET} />
+            <AuthForms sheet={DEMO_ACCOUNT_SHEET} />
           </div>
         </section>
       </div>

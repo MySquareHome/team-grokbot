@@ -4,18 +4,21 @@ import { findUserById } from "./users";
 import type { SessionUser } from "./types";
 
 export const SESSION_COOKIE = "msh_tg_session";
+export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 
-type CookiePayload = { id: string; v: 1 };
+type CookiePayload = { id: string; v: 2; iat: number; exp: number };
 
 /**
- * Session HMAC key from env. Published hosts must bind SESSION_SECRET.
- * Local/dev uses a non-production fallback so the VM can preview without secrets.
+ * Session HMAC key from env. Required unless ALLOW_DEV_SESSION_FALLBACK=1
+ * (local preview only — never rely on this for published hosts).
  */
 export function getSessionSecret(): string | null {
   const fromEnv = process.env.SESSION_SECRET?.trim();
   if (fromEnv) return fromEnv;
-  if (process.env.NODE_ENV === "production") return null;
-  return "local-dev-only-session-secret";
+  if (process.env.ALLOW_DEV_SESSION_FALLBACK === "1") {
+    return "local-dev-only-session-secret";
+  }
+  return null;
 }
 
 function sign(payloadB64: string, secret: string): string {
@@ -29,13 +32,19 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(ba, bb);
 }
 
-/** Build a signed, tamper-evident session cookie value. */
+/** Build a signed, time-bounded session cookie value. */
 export function sessionCookieValue(user: SessionUser): string {
   const secret = getSessionSecret();
   if (!secret) {
     throw new Error("SESSION_SECRET is required to create sessions");
   }
-  const payload: CookiePayload = { id: user.id, v: 1 };
+  const now = Math.floor(Date.now() / 1000);
+  const payload: CookiePayload = {
+    id: user.id,
+    v: 2,
+    iat: now,
+    exp: now + SESSION_TTL_SECONDS,
+  };
   const payloadB64 = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",
   );
@@ -44,9 +53,11 @@ export function sessionCookieValue(user: SessionUser): string {
 
 /**
  * Parse and verify a signed session cookie.
- * Rejects missing, unsigned, or tampered values.
+ * Rejects missing, unsigned, tampered, or expired values.
  */
-export function parseSessionValue(raw: string | undefined): SessionUser | null {
+export async function parseSessionValue(
+  raw: string | undefined,
+): Promise<SessionUser | null> {
   if (!raw) return null;
   const secret = getSessionSecret();
   if (!secret) return null;
@@ -62,7 +73,16 @@ export function parseSessionValue(raw: string | undefined): SessionUser | null {
     const data = JSON.parse(
       Buffer.from(payloadB64, "base64url").toString("utf8"),
     ) as CookiePayload;
-    if (!data?.id || data.v !== 1) return null;
+    if (!data?.id || data.v !== 2) return null;
+    if (
+      typeof data.iat !== "number" ||
+      typeof data.exp !== "number" ||
+      data.exp <= data.iat
+    ) {
+      return null;
+    }
+    const now = Math.floor(Date.now() / 1000);
+    if (now >= data.exp) return null;
     return findUserById(data.id);
   } catch {
     return null;
@@ -79,5 +99,5 @@ export const COOKIE_OPTIONS = {
   sameSite: "lax" as const,
   path: "/",
   secure: process.env.NODE_ENV === "production",
-  maxAge: 60 * 60 * 24 * 14,
+  maxAge: SESSION_TTL_SECONDS,
 };

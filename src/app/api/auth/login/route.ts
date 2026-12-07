@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { takeToken } from "@/lib/rate-limit";
 import {
   COOKIE_OPTIONS,
   getSessionSecret,
@@ -24,6 +25,14 @@ export async function POST(req: Request) {
     );
   }
 
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (!takeToken(`login:${ip}`, 20, 60_000) || !takeToken(`login-user:${username.toLowerCase()}`, 8, 60_000)) {
+    return NextResponse.json(
+      { error: "Too many sign-in attempts. Try again in a minute." },
+      { status: 429 },
+    );
+  }
+
   if (!getSessionSecret()) {
     return NextResponse.json(
       { error: "Server session secret is not configured" },
@@ -31,7 +40,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const user = authenticate(username, password);
+  const user = await authenticate(username, password);
   if (!user) {
     return NextResponse.json(
       { error: "Invalid username or password" },

@@ -1,12 +1,11 @@
-import { pbkdf2Sync, timingSafeEqual, randomBytes } from "crypto";
+import { randomUUID } from "crypto";
+import { sql } from "./db";
+import { hashPassword, verifyPassword } from "./password";
 import type { PublicUserHint, Role, SessionUser } from "./types";
 
 /**
- * Seeded demo accounts (server-only).
- * Passwords are never stored in plaintext. Baked-in values are PBKDF2 hashes.
- * Optional env overrides (bound secrets) replace a role's password at runtime:
- *   AUTH_PASSWORD_DAVE, AUTH_PASSWORD_SALES, AUTH_PASSWORD_DESIGN,
- *   AUTH_PASSWORD_ADMIN, AUTH_PASSWORD_PM
+ * Bootstrap (seed) accounts remain for Dave + demo roles via AUTH_PASSWORD_*.
+ * Registered teammates live in Postgres (PGlite locally) with their own hashes.
  */
 
 type SeedUser = {
@@ -14,26 +13,25 @@ type SeedUser = {
   username: string;
   name: string;
   role: Role;
-  /** Role key used for env password overrides + default hash lookup */
-  passwordRole: keyof typeof DEFAULT_PASSWORD_HASHES;
+  passwordRole: keyof typeof ENV_PASSWORD_KEYS;
 };
 
-/** Salted PBKDF2 hashes only — no plaintext demo passwords in this file. */
-const DEFAULT_PASSWORD_HASHES = {
+const ENV_PASSWORD_KEYS = {
+  dave: "AUTH_PASSWORD_DAVE",
+  sales: "AUTH_PASSWORD_SALES",
+  design: "AUTH_PASSWORD_DESIGN",
+  admin: "AUTH_PASSWORD_ADMIN",
+  pm: "AUTH_PASSWORD_PM",
+} as const;
+
+/** Local-preview only hashes — never used when AUTH_PASSWORD_* is bound. */
+const LOCAL_FALLBACK_HASHES = {
   dave: "pbkdf2$210000$7IuQz6nk0sTGet4HQfxcYg$6z8Z6vXfSRnVVajZOuZOsfqJofdNKaeQcXqgBVkHgi8",
   sales: "pbkdf2$210000$5POeUAUblA8j5s5N_1RwNw$FO9lfK8WFcXRcKNVqMglkXXabBTQBT50FQMdVshDTLA",
   design: "pbkdf2$210000$aLJQsYCJ0VkdYQ2vRX6naA$lQ2K0QngUiCDe1NuJRs5uNaMIyV3L8Lx1ONg2p8eR2Y",
   admin: "pbkdf2$210000$hqPxj22Pk4m8OJWrNaKExw$PCPNY23stCRyJ2vIXV1ODREio-dIZ6zunc8C1oo5hso",
   pm: "pbkdf2$210000$dcKHnXzlxMeG89KTTgvrsQ$WFr9UT8GqdGsdhhq1Np00ol4n90dYV-DA5hvW2AfrsQ",
 } as const;
-
-const ENV_PASSWORD_KEYS: Record<keyof typeof DEFAULT_PASSWORD_HASHES, string> = {
-  dave: "AUTH_PASSWORD_DAVE",
-  sales: "AUTH_PASSWORD_SALES",
-  design: "AUTH_PASSWORD_DESIGN",
-  admin: "AUTH_PASSWORD_ADMIN",
-  pm: "AUTH_PASSWORD_PM",
-};
 
 const SEED: SeedUser[] = [
   {
@@ -101,59 +99,23 @@ const SEED: SeedUser[] = [
   },
 ];
 
-const PBKDF2_ITERATIONS = 210000;
-const PBKDF2_KEYLEN = 32;
+const SEED_BY_ID = new Map(SEED.map((u) => [u.id, u]));
+const SEED_BY_USERNAME = new Map(SEED.map((u) => [u.username, u]));
 
-function hashPassword(plain: string, salt = randomBytes(16).toString("base64url")): string {
-  const hash = pbkdf2Sync(
-    plain,
-    salt,
-    PBKDF2_ITERATIONS,
-    PBKDF2_KEYLEN,
-    "sha512",
-  ).toString("base64url");
-  return `pbkdf2$${PBKDF2_ITERATIONS}$${salt}$${hash}`;
-}
+type DbUserRow = {
+  id: string;
+  username: string;
+  name: string;
+  role: Role;
+  password_hash: string;
+};
 
-function verifyPassword(plain: string, stored: string): boolean {
-  const parts = stored.split("$");
-  if (parts.length !== 4 || parts[0] !== "pbkdf2") return false;
-  const iterations = Number(parts[1]);
-  const salt = parts[2];
-  const expected = parts[3];
-  if (!Number.isFinite(iterations) || !salt || !expected) return false;
-
-  const attempt = pbkdf2Sync(
-    plain,
-    salt,
-    iterations,
-    PBKDF2_KEYLEN,
-    "sha512",
-  ).toString("base64url");
-
-  const a = Buffer.from(attempt);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
-}
-
-type StoredUser = SeedUser & { passwordHash: string };
-
-function resolvePasswordHash(
-  role: keyof typeof DEFAULT_PASSWORD_HASHES,
-): string {
-  const envName = ENV_PASSWORD_KEYS[role];
-  const fromEnv = process.env[envName]?.trim();
-  if (fromEnv) return hashPassword(fromEnv);
-  return DEFAULT_PASSWORD_HASHES[role];
-}
-
-const USERS: StoredUser[] = SEED.map((user) => ({
-  ...user,
-  passwordHash: resolvePasswordHash(user.passwordRole),
-}));
-
-function toSession(user: StoredUser): SessionUser {
+function toSession(user: {
+  id: string;
+  username: string;
+  name: string;
+  role: Role;
+}): SessionUser {
   return {
     id: user.id,
     username: user.username,
@@ -162,39 +124,136 @@ function toSession(user: StoredUser): SessionUser {
   };
 }
 
-export function findUserById(id: string): SessionUser | null {
-  const user = USERS.find((u) => u.id === id);
-  return user ? toSession(user) : null;
+function seedPasswordHash(role: keyof typeof ENV_PASSWORD_KEYS): string | null {
+  const fromEnv = process.env[ENV_PASSWORD_KEYS[role]]?.trim();
+  if (fromEnv) return hashPassword(fromEnv);
+  // Published hosts should bind AUTH_PASSWORD_*. Local preview may use fallbacks.
+  if (process.env.ALLOW_DEV_SESSION_FALLBACK === "1") {
+    return LOCAL_FALLBACK_HASHES[role];
+  }
+  return null;
 }
 
-export function findUserByUsername(username: string): SessionUser | null {
+export async function findUserById(id: string): Promise<SessionUser | null> {
+  const seed = SEED_BY_ID.get(id);
+  if (seed) return toSession(seed);
+
+  const rows = await sql<DbUserRow>(
+    "select id, username, name, role, password_hash from app_users where id = $1 limit 1",
+    [id],
+  );
+  const row = rows[0];
+  return row ? toSession(row) : null;
+}
+
+export async function findUserByUsername(
+  username: string,
+): Promise<SessionUser | null> {
   const key = username.trim().toLowerCase();
-  const user = USERS.find((u) => u.username === key);
-  return user ? toSession(user) : null;
+  const seed = SEED_BY_USERNAME.get(key);
+  if (seed) return toSession(seed);
+
+  const rows = await sql<DbUserRow>(
+    "select id, username, name, role, password_hash from app_users where username = $1 limit 1",
+    [key],
+  );
+  const row = rows[0];
+  return row ? toSession(row) : null;
 }
 
-/** Verify username + password. Ready to swap for IdP later. */
-export function authenticate(
+export async function usernameTaken(username: string): Promise<boolean> {
+  const key = username.trim().toLowerCase();
+  if (SEED_BY_USERNAME.has(key)) return true;
+  const rows = await sql<{ id: string }>(
+    "select id from app_users where username = $1 limit 1",
+    [key],
+  );
+  return rows.length > 0;
+}
+
+/** Verify username + password against registered DB users, then seed bootstraps. */
+export async function authenticate(
   username: string,
   password: string,
-): SessionUser | null {
+): Promise<SessionUser | null> {
   const key = username.trim().toLowerCase();
-  const user = USERS.find((u) => u.username === key);
-  if (!user) {
-    // Constant-time-ish work to avoid username oracle timing.
-    verifyPassword(password, DEFAULT_PASSWORD_HASHES.dave);
+
+  const rows = await sql<DbUserRow>(
+    "select id, username, name, role, password_hash from app_users where username = $1 limit 1",
+    [key],
+  );
+  const registered = rows[0];
+  if (registered) {
+    if (!verifyPassword(password, registered.password_hash)) return null;
+    return toSession(registered);
+  }
+
+  const seed = SEED_BY_USERNAME.get(key);
+  if (!seed) {
+    verifyPassword(password, hashPassword("timing-pad"));
     return null;
   }
-  if (!verifyPassword(password, user.passwordHash)) return null;
-  return toSession(user);
+
+  const hash = seedPasswordHash(seed.passwordRole);
+  if (!hash) {
+    // Seed accounts require bound AUTH_PASSWORD_* in production-style deploys.
+    return null;
+  }
+  if (!verifyPassword(password, hash)) return null;
+  return toSession(seed);
 }
 
-/** Safe hints for the login page (no passwords). */
+export type RegisterInput = {
+  username: string;
+  name: string;
+  password: string;
+  role: Exclude<Role, "dave">;
+};
+
+export async function registerUser(
+  input: RegisterInput,
+): Promise<{ ok: true; user: SessionUser } | { ok: false; error: string }> {
+  const username = input.username.trim().toLowerCase();
+  const name = input.name.trim();
+  if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
+    return {
+      ok: false,
+      error: "Username must be 3–32 characters: letters, numbers, . _ -",
+    };
+  }
+  if (name.length < 2 || name.length > 80) {
+    return { ok: false, error: "Please enter your name (2–80 characters)." };
+  }
+  if (!["sales", "design", "admin", "pm"].includes(input.role)) {
+    return { ok: false, error: "Pick a valid team role." };
+  }
+  if (await usernameTaken(username)) {
+    return { ok: false, error: "That username is already taken." };
+  }
+
+  const id = `u-${randomUUID()}`;
+  const passwordHash = hashPassword(input.password);
+  try {
+    await sql(
+      `insert into app_users (id, username, name, role, password_hash)
+       values ($1, $2, $3, $4, $5)`,
+      [id, username, name, input.role, passwordHash],
+    );
+  } catch {
+    return { ok: false, error: "Could not create account. Try another username." };
+  }
+
+  return {
+    ok: true,
+    user: { id, username, name, role: input.role },
+  };
+}
+
 export function listPublicUserHints(): PublicUserHint[] {
-  return USERS.map(({ username, name, role }) => ({ username, name, role }));
+  return SEED.map(({ username, name, role }) => ({ username, name, role }));
 }
 
-/** Demo account directory for the login UI — usernames only, never passwords. */
+/** Bootstrap account directory for the login UI — usernames only. */
 export const DEMO_ACCOUNT_SHEET: {
   role: Role;
   usernames: string[];
