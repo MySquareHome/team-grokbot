@@ -1,21 +1,18 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { ROLE_LABELS } from "@/lib/bots";
-import type { Bot, BotId, Role } from "@/lib/types";
-
-type RoleKey = Exclude<Role, "dave">;
-const ROLES: RoleKey[] = ["sales", "design", "admin", "pm"];
+import { ROLE_LABELS, TEAM_ROLES } from "@/lib/bots";
+import type { Bot, BotId, TeamRole } from "@/lib/types";
 
 export function GrantsClient({
   initialGrants,
   catalog,
 }: {
-  initialGrants: Record<RoleKey, BotId[]>;
+  initialGrants: Record<TeamRole, BotId[]>;
   catalog: Bot[];
 }) {
   const [grants, setGrants] = useState(initialGrants);
-  const [role, setRole] = useState<RoleKey>("sales");
+  const [role, setRole] = useState<TeamRole>("sales");
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
 
@@ -57,7 +54,7 @@ export function GrantsClient({
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12 sm:px-6">
+    <div className="py-12">
       <header className="rise">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--teal)]">
           Dave only
@@ -66,13 +63,13 @@ export function GrantsClient({
           Role grants
         </h1>
         <p className="mt-3 max-w-xl text-[var(--ink-soft)]">
-          Toggle which existing bots each role may open. In-memory for now —
-          resets to the locked packs on cold start.
+          Toggle which bots each role may open. In-memory for now — resets to
+          the locked packs on cold start.
         </p>
       </header>
 
       <div className="rise rise-delay-1 mt-8 flex flex-wrap items-center gap-2">
-        {ROLES.map((r) => (
+        {TEAM_ROLES.map((r) => (
           <button
             key={r}
             type="button"

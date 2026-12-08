@@ -1,4 +1,8 @@
-export type Role = "sales" | "design" | "admin" | "pm" | "dave";
+export type Role = "sales" | "design" | "admin" | "pm" | "dave" | "pending";
+
+export type TeamRole = Exclude<Role, "dave" | "pending">;
+
+export type AccountStatus = "pending" | "active";
 
 export type BotId =
   | "sales-lead-crm"
@@ -20,7 +24,7 @@ export interface Bot {
   id: BotId;
   name: string;
   summary: string;
-  rolePack: Exclude<Role, "dave">;
+  rolePack: TeamRole;
   sopRefs: string[];
 }
 
@@ -28,7 +32,19 @@ export interface SessionUser {
   id: string;
   username: string;
   name: string;
+  displayName: string;
   role: Role;
+  status: AccountStatus;
+}
+
+export interface ManagedUser {
+  id: string;
+  username: string;
+  name: string;
+  displayName: string;
+  role: Role;
+  status: AccountStatus;
+  createdAt: string | null;
 }
 
 export interface PublicUserHint {

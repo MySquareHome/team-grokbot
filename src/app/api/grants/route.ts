@@ -7,9 +7,9 @@ import {
   toggleGrant,
 } from "@/lib/grants";
 import { getSession } from "@/lib/session";
-import type { BotId, Role } from "@/lib/types";
+import type { BotId, TeamRole } from "@/lib/types";
 
-const ROLE_KEYS: Exclude<Role, "dave">[] = ["sales", "design", "admin", "pm"];
+const ROLE_KEYS: TeamRole[] = ["sales", "design", "admin", "pm"];
 
 export async function GET() {
   const user = await getSession();
@@ -59,7 +59,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({ grants: getGrantsSnapshot() });
   }
 
-  const role = body.role as Exclude<Role, "dave"> | undefined;
+  const role = body.role as TeamRole | undefined;
   if (!role || !ROLE_KEYS.includes(role)) {
     return NextResponse.json({ error: "Invalid role" }, { status: 400 });
   }

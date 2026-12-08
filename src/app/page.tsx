@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { AuthForms } from "@/components/AuthForms";
 import { getSession } from "@/lib/session";
-import { DEMO_ACCOUNT_SHEET } from "@/lib/users";
 
 export default async function LoginPage() {
   const session = await getSession();
@@ -22,8 +21,8 @@ export default async function LoginPage() {
             or create an account; you only see what your role is allowed to use.
           </p>
           <p className="mt-8 max-w-sm text-sm leading-relaxed text-[var(--ink-soft)]">
-            Admin includes Job Costing. Only Dave manages grants. Chat runs
-            through Dave&apos;s owner-seat proxy to the hosted role-pack bots.
+            New accounts wait for Dave to approve access and assign a role.
+            Only Dave manages grants.
           </p>
         </section>
 
@@ -36,7 +35,7 @@ export default async function LoginPage() {
               Create your own password, or sign in if you already have an
               account.
             </p>
-            <AuthForms sheet={DEMO_ACCOUNT_SHEET} />
+            <AuthForms />
           </div>
         </section>
       </div>

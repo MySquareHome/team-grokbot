@@ -7,15 +7,14 @@ import {
   SESSION_COOKIE,
   sessionCookieValue,
 } from "@/lib/session";
-import { registerUser } from "@/lib/users";
-import type { Role } from "@/lib/types";
+import { AuthError, registerUser } from "@/lib/users";
 
 export async function POST(req: Request) {
   let body: {
     username?: string;
     name?: string;
+    displayName?: string;
     password?: string;
-    role?: string;
   };
   try {
     body = await req.json();
@@ -25,12 +24,12 @@ export async function POST(req: Request) {
 
   const username = body.username?.trim() ?? "";
   const name = body.name?.trim() ?? "";
+  const displayName = body.displayName?.trim() ?? "";
   const password = body.password ?? "";
-  const role = body.role as Exclude<Role, "dave"> | undefined;
 
-  if (!username || !name || !password || !role) {
+  if (!username || !name || !password) {
     return NextResponse.json(
-      { error: "Username, name, password, and role are required" },
+      { error: "Username, name, and password are required" },
       { status: 400 },
     );
   }
@@ -55,16 +54,22 @@ export async function POST(req: Request) {
     );
   }
 
-  const result = await registerUser({ username, name, password, role });
-  if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: 400 });
+  try {
+    // Ignore any client-supplied role — accounts stay pending until Dave approves.
+    const user = await registerUser({ username, name, displayName, password });
+    const res = NextResponse.json({ user }, { status: 201 });
+    res.cookies.set(SESSION_COOKIE, sessionCookieValue(user), COOKIE_OPTIONS);
+    return res;
+  } catch (err) {
+    if (err instanceof AuthError) {
+      const status =
+        err.code === "username_taken"
+          ? 409
+          : err.code === "weak_password" || err.code === "invalid_input"
+            ? 400
+            : 400;
+      return NextResponse.json({ error: err.message, code: err.code }, { status });
+    }
+    throw err;
   }
-
-  const res = NextResponse.json({ user: result.user }, { status: 201 });
-  res.cookies.set(
-    SESSION_COOKIE,
-    sessionCookieValue(result.user),
-    COOKIE_OPTIONS,
-  );
-  return res;
 }

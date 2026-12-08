@@ -13,16 +13,22 @@ function renderLiteMarkdown(text: string) {
   return withBold.replace(/\n/g, "<br />");
 }
 
-export function ChatClient({ bot }: { bot: Bot }) {
+export function ChatClient({
+  bot,
+  displayName,
+}: {
+  bot: Bot;
+  displayName: string;
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      content: `Hi — I'm **${bot.name}**. I can help with ${bot.sopRefs.join(", ")}. When live invoke is on, replies come from Dave's hosted role-pack bot under the owner seat.`,
+      content: `Hi ${displayName} — I'm **${bot.name}**. I can help with ${bot.sopRefs.join(", ")}. Ask a question to get started.`,
     },
   ]);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<"mock" | "live">("mock");
+  const [mode, setMode] = useState<"mock" | "live" | null>(null);
   const [pending, startTransition] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -77,9 +83,11 @@ export function ChatClient({ bot }: { bot: Bot }) {
               {bot.summary}
             </p>
           </div>
-          <span className="shrink-0 rounded-md border border-[var(--line)] bg-white/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--ink-soft)]">
-            {mode === "live" ? "Live proxy" : "Sample"}
-          </span>
+          {mode === "live" ? (
+            <span className="shrink-0 rounded-md border border-[var(--line)] bg-white/70 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--teal-deep)]">
+              Live
+            </span>
+          ) : null}
         </div>
       </header>
 

@@ -39,6 +39,18 @@ export function verifyPassword(plain: string, stored: string): boolean {
   return timingSafeEqual(a, b);
 }
 
+export function isPbkdf2Hash(stored: string): boolean {
+  return stored.startsWith("pbkdf2$");
+}
+
+export function isBcryptHash(stored: string): boolean {
+  return (
+    stored.startsWith("$2a$") ||
+    stored.startsWith("$2b$") ||
+    stored.startsWith("$2y$")
+  );
+}
+
 export function isStrongEnoughPassword(plain: string): string | null {
   if (plain.length < 10) return "Password must be at least 10 characters.";
   if (plain.length > 200) return "Password is too long.";
