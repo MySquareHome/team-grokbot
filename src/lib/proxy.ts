@@ -1,15 +1,15 @@
 import { getBot } from "./bots";
+import { deploymentSlugForBot } from "./bot-routing";
+import { invokeHostedAgent, liveInvokeEnabled } from "./live-invoke";
 import type { BotId, ChatMessage, ChatProxyResult, Role } from "./types";
 
 /**
  * Owner-seat bot proxy.
  *
- * LIVE path (not wired yet): read OWNER_AGENT_SDK_TOKEN / CURSOR_API_KEY from
- * process.env on the server only, invoke Dave's hosted agent by bot slug, never
- * expose credentials to the browser.
+ * LIVE path: server-only OWNER_AGENT_SDK_TOKEN calls Dave's hosted Agent SDK
+ * role-pack deployments (msh-sales / msh-design / msh-admin / msh-pm).
  *
- * MOCK path (MVP default): return structured SOP-aligned coaching replies so
- * the UI and allowlist gates can be demoed without Agent SDK invoke.
+ * MOCK path: SOP-aligned coaching replies when live is off or unavailable.
  */
 export async function invokeBotProxy(opts: {
   botId: BotId;
@@ -23,14 +23,29 @@ export async function invokeBotProxy(opts: {
   }
 
   const ownerToken =
-    process.env.OWNER_AGENT_SDK_TOKEN || process.env.CURSOR_API_KEY || "";
+    process.env.OWNER_AGENT_SDK_TOKEN?.trim() ||
+    process.env.CURSOR_API_KEY?.trim() ||
+    "";
 
-  if (ownerToken && process.env.GROKBOT_LIVE_INVOKE === "1") {
-    // Placeholder for real Agent SDK / hosted invoke under Dave's seat.
-    // Intentionally not implemented until Dave wires credentials + bot slugs.
-    throw new Error(
-      "Live invoke flag is on but Agent SDK client is not wired yet. Unset GROKBOT_LIVE_INVOKE.",
-    );
+  if (liveInvokeEnabled()) {
+    if (!ownerToken) {
+      throw new Error(
+        "Live invoke is on but OWNER_AGENT_SDK_TOKEN is not configured.",
+      );
+    }
+    const slug = deploymentSlugForBot(opts.botId);
+    const reply = await invokeHostedAgent({
+      slug,
+      bot,
+      messages: opts.messages,
+      token: ownerToken,
+    });
+    return {
+      reply,
+      mode: "live",
+      botId: opts.botId,
+      invokedAsOwnerSeat: true,
+    };
   }
 
   const lastUser = [...opts.messages].reverse().find((m) => m.role === "user");
@@ -39,7 +54,7 @@ export async function invokeBotProxy(opts: {
   const reply = [
     `**${bot.name}** (sample response · owner-seat proxy stub)`,
     ``,
-    `You're chatting as **${opts.role}**. This reply is mocked — real calls will use Dave's single seat server-side.`,
+    `You're chatting as **${opts.role}**. This reply is mocked — set GROKBOT_LIVE_INVOKE=1 and deploy role-pack bots to go live.`,
     ``,
     `**Your question:** ${prompt}`,
     ``,

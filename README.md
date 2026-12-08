@@ -17,7 +17,11 @@ Published apps get a Postgres database for registered users. Locally, PGlite is 
 
 - `SESSION_SECRET` — required to sign session cookies
 - `AUTH_PASSWORD_DAVE` / `AUTH_PASSWORD_SALES` / `AUTH_PASSWORD_DESIGN` / `AUTH_PASSWORD_ADMIN` / `AUTH_PASSWORD_PM` — bootstrap seed logins (optional once people register)
-- `OWNER_AGENT_SDK_TOKEN` — later, for live owner-seat invoke
+- `OWNER_AGENT_SDK_TOKEN` — Agent SDK alias token for Dave’s hosted role-pack bots
+- `GROKBOT_LIVE_INVOKE` — `1` to force live; `0` to force mock (defaults to live when the token is set)
+- `AGENT_SDK_BASE_URL` — optional override (default `https://api.cursor.com/v1/agent-sdk`)
+
+Hosted role-pack deployments (repo `MySquareHome/msh-role-bots`): `msh-sales`, `msh-design`, `msh-admin`, `msh-pm`.
 
 ## What’s real vs mocked
 
@@ -27,6 +31,6 @@ Published apps get a Postgres database for registered users. Locally, PGlite is 
 | Per-user login | Real (registered + bootstrap seeds; signed, expiring cookies) |
 | Role home / grants allowlist | Real (in-memory grants) |
 | Chat UI | Real |
-| Bot replies | **Mocked** via `/api/chat` owner proxy stub |
-| Live Agent SDK invoke | Stubbed — set `OWNER_AGENT_SDK_TOKEN` + `GROKBOT_LIVE_INVOKE=1` later |
+| Bot replies | Live when token + deployments are up; otherwise mock stub |
+| Live Agent SDK invoke | Wired to role-pack slugs under owner seat |
 | Drive SOP retrieval | Not in MVP UI |

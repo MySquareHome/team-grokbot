@@ -17,7 +17,7 @@ export function ChatClient({ bot }: { bot: Bot }) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      content: `Hi — I'm **${bot.name}**. I can help with ${bot.sopRefs.join(", ")}. Replies are sample data from the owner-seat proxy until live invoke is wired.`,
+      content: `Hi — I'm **${bot.name}**. I can help with ${bot.sopRefs.join(", ")}. When live invoke is on, replies come from Dave's hosted role-pack bot under the owner seat.`,
     },
   ]);
   const [input, setInput] = useState("");

@@ -22,8 +22,8 @@ export default async function LoginPage() {
             or create an account; you only see what your role is allowed to use.
           </p>
           <p className="mt-8 max-w-sm text-sm leading-relaxed text-[var(--ink-soft)]">
-            Admin includes Job Costing. Only Dave manages grants. Bot replies are
-            sample data through the owner-seat proxy until live invoke is wired.
+            Admin includes Job Costing. Only Dave manages grants. Chat runs
+            through Dave&apos;s owner-seat proxy to the hosted role-pack bots.
           </p>
         </section>
 
