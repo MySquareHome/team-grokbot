@@ -3,22 +3,33 @@ import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
-let pool: pg.Pool | undefined;
-let local: Promise<PGlite> | undefined;
+
+type GlobalDb = typeof globalThis & {
+  __teamAssistPgPool?: pg.Pool;
+  __teamAssistPglite?: Promise<PGlite>;
+};
+
+const g = globalThis as GlobalDb;
 
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
 ): Promise<T[]> {
   if (databaseUrl !== "") {
-    pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-    return (await pool.query(text, params)).rows as T[];
+    g.__teamAssistPgPool ??= new pg.Pool({
+      connectionString: databaseUrl,
+      max: 5,
+    });
+    return (await g.__teamAssistPgPool.query(text, params)).rows as T[];
   }
-  local ??= startLocal().catch((error: unknown) => {
-    local = undefined;
+
+  // Next.js can evaluate this module in separate bundles (API vs RSC).
+  // Keep one in-memory DB on globalThis so sessions resolve across both.
+  g.__teamAssistPglite ??= startLocal().catch((error: unknown) => {
+    g.__teamAssistPglite = undefined;
     throw error;
   });
-  return (await (await local).query<T>(text, params)).rows;
+  return (await (await g.__teamAssistPglite).query<T>(text, params)).rows;
 }
 
 async function startLocal(): Promise<PGlite> {
