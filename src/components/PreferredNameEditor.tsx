@@ -69,7 +69,7 @@ export function PreferredNameEditor({
       ) : null}
       {saved ? (
         <p className="mt-2 text-sm text-[var(--teal-deep)]" role="status">
-          Saved. Refresh shows the new greeting.
+          Saved.
         </p>
       ) : null}
     </form>
