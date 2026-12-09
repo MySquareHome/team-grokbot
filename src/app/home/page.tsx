@@ -38,6 +38,14 @@ export default async function HomePage({
             That bot wasn&apos;t found.
           </p>
         ) : null}
+        {notice === "admin-only" ? (
+          <p
+            className="rise mb-6 rounded-lg border border-[var(--line)] bg-white/70 px-4 py-3 text-sm text-[var(--ink)]"
+            role="status"
+          >
+            Only Dave can open the admin page to approve users and manage grants.
+          </p>
+        ) : null}
 
         <header className="rise">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--teal)]">
@@ -113,7 +121,7 @@ export default async function HomePage({
 
         {user.role === "dave" && (
           <div className="rise rise-delay-2 mt-10 flex flex-wrap gap-3">
-            <Link href="/admin/grants" className="btn-primary">
+            <Link href="/admin" className="btn-primary">
               Manage users &amp; grants
             </Link>
           </div>
