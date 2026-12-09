@@ -25,6 +25,8 @@ body {
 
 body {
   color: var(--ink);
+  /* Keep headings sans while webfonts load (avoids a serif flash). */
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   background-color: #e6ebef;
   background-image:
     linear-gradient(120deg, rgba(255, 255, 255, 0.55), transparent 42%),

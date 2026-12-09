@@ -5,11 +5,15 @@ import "./globals.css";
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-display",
+  display: "swap",
+  adjustFontFallback: true,
 });
 
 const sans = Figtree({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+  adjustFontFallback: true,
 });
 
 export const metadata: Metadata = {
