@@ -1,6 +1,6 @@
-import type { Bot, BotId, Role } from "./types";
+import type { Bot, BotId, Role, TeamRole } from "./types";
 
-/** Sample bots mapped to locked role packs (Dave inventory TBD — mocks until real IDs exist). */
+/** Role-pack bots for Team Assist (hosted under Dave's owner seat). */
 export const BOT_CATALOG: Bot[] = [
   {
     id: "sales-lead-crm",
@@ -21,7 +21,7 @@ export const BOT_CATALOG: Bot[] = [
     name: "Sales → Design Handoff",
     summary: "Complete the sales-to-design handoff package (Steps 1–4) before design owns the client.",
     rolePack: "sales",
-    sopRefs: ["SOP 06 (draft)"],
+    sopRefs: ["SOP 06"],
   },
   {
     id: "design-selections",
@@ -42,7 +42,7 @@ export const BOT_CATALOG: Bot[] = [
     name: "Design → Production Handoff",
     summary: "Design-to-production handoff checklist before PM owns the job.",
     rolePack: "design",
-    sopRefs: ["SOP 11 (draft)"],
+    sopRefs: ["SOP 11"],
   },
   {
     id: "admin-intake",
@@ -103,7 +103,7 @@ export const BOT_CATALOG: Bot[] = [
 ];
 
 /** Default role → bot grants (Dave can tweak on /admin/grants; in-memory for MVP). */
-export const DEFAULT_GRANTS: Record<Exclude<Role, "dave">, BotId[]> = {
+export const DEFAULT_GRANTS: Record<TeamRole, BotId[]> = {
   sales: ["sales-lead-crm", "sales-estimate-coach", "sales-design-handoff"],
   design: ["design-selections", "design-preprod-co", "design-production-handoff"],
   admin: [
@@ -122,6 +122,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
   pm: "Project Manager",
   dave: "Dave (Owner)",
+  pending: "Awaiting access",
 };
 
 export const ROLE_BLURBS: Record<Role, string> = {
@@ -130,7 +131,10 @@ export const ROLE_BLURBS: Record<Role, string> = {
   admin: "Intake, invoicing, messaging, ads ops, and Job Costing.",
   pm: "Construction JobTread, COs, weekly health & warranty.",
   dave: "Owner: grants, margin exceptions, full bot list.",
+  pending: "Dave must approve your account before bots unlock.",
 };
+
+export const TEAM_ROLES: TeamRole[] = ["sales", "design", "admin", "pm"];
 
 export function getBot(id: string): Bot | undefined {
   return BOT_CATALOG.find((b) => b.id === id);

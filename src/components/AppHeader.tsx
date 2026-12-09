@@ -46,7 +46,9 @@ export function AppHeader({ user }: { user: SessionUser }) {
           )}
           <div className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
           <div className="hidden text-right sm:block">
-            <div className="text-sm font-semibold text-[var(--ink)]">{user.name}</div>
+            <div className="text-sm font-semibold text-[var(--ink)]">
+              {user.displayName}
+            </div>
             <div className="text-[11px] text-[var(--ink-soft)]">
               @{user.username} · {ROLE_LABELS[user.role]}
             </div>

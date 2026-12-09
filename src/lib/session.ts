@@ -98,6 +98,10 @@ export const COOKIE_OPTIONS = {
   httpOnly: true,
   sameSite: "lax" as const,
   path: "/",
-  secure: process.env.NODE_ENV === "production",
+  // Published hosts are HTTPS. Local `next start` previews are HTTP, so skip
+  // Secure when ALLOW_DEV_SESSION_FALLBACK is on (otherwise browsers drop the cookie).
+  secure:
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_DEV_SESSION_FALLBACK !== "1",
   maxAge: SESSION_TTL_SECONDS,
 };
