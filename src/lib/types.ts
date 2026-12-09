@@ -1,30 +1,37 @@
-export type Role = "sales" | "design" | "admin" | "pm" | "dave" | "pending";
+export type Role =
+  | "sales"
+  | "design"
+  | "admin"
+  | "pm"
+  | "field"
+  | "dave"
+  | "pending";
 
 export type TeamRole = Exclude<Role, "dave" | "pending">;
 
 export type AccountStatus = "pending" | "active";
 
+/** Dave's named company bots (Psalm stays out of Team Assist). */
 export type BotId =
-  | "sales-lead-crm"
-  | "sales-estimate-coach"
-  | "sales-design-handoff"
-  | "design-selections"
-  | "design-preprod-co"
-  | "design-production-handoff"
-  | "admin-intake"
-  | "admin-invoicing"
-  | "admin-messaging"
-  | "admin-ads-ops"
-  | "admin-job-costing"
-  | "pm-construction"
-  | "pm-construction-co"
-  | "pm-health-warranty";
+  | "don"
+  | "sam"
+  | "frank"
+  | "sked"
+  | "penny"
+  | "carl"
+  | "claire"
+  | "max"
+  | "sophie"
+  | "rec"
+  | "lex"
+  | "ty";
 
 export interface Bot {
   id: BotId;
   name: string;
   summary: string;
-  rolePack: TeamRole;
+  /** Primary lane for labeling / live routing. */
+  rolePack: TeamRole | "owner";
   sopRefs: string[];
 }
 

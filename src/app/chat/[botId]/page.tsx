@@ -1,11 +1,10 @@
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { ChatClient } from "@/components/ChatClient";
-import { getBot } from "@/lib/bots";
-import { roleMayUseBot } from "@/lib/grants";
+import { getBot, resolveBotId } from "@/lib/bots";
+import { userMayUseBot } from "@/lib/grants";
 import { getSession } from "@/lib/session";
 import { userCanAccessApp } from "@/lib/users";
-import type { BotId } from "@/lib/types";
 
 export default async function ChatPage({
   params,
@@ -17,10 +16,14 @@ export default async function ChatPage({
   if (!userCanAccessApp(user)) redirect("/home");
 
   const { botId } = await params;
-  const bot = getBot(botId);
+  const resolved = resolveBotId(botId);
+  const bot = resolved ? getBot(resolved) : undefined;
   if (!bot) redirect("/home?notice=bot-missing");
 
-  if (!roleMayUseBot(user.role, bot.id as BotId)) {
+  // Keep named URLs canonical when an old SOP alias is opened.
+  if (botId !== bot.id) redirect(`/chat/${bot.id}`);
+
+  if (!userMayUseBot(user, bot.id)) {
     redirect("/home?notice=bot-denied");
   }
 

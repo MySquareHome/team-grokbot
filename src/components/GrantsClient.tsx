@@ -4,6 +4,11 @@ import { useMemo, useState, useTransition } from "react";
 import { ROLE_LABELS, TEAM_ROLES } from "@/lib/bots";
 import type { Bot, BotId, TeamRole } from "@/lib/types";
 
+function packLabel(pack: Bot["rolePack"]): string {
+  if (pack === "owner") return "Owner";
+  return ROLE_LABELS[pack];
+}
+
 export function GrantsClient({
   initialGrants,
   catalog,
@@ -49,7 +54,7 @@ export function GrantsClient({
         return;
       }
       setGrants(data.grants);
-      setMessage("Restored default role packs.");
+      setMessage("Restored default role packs and cleared per-person overrides.");
     });
   }
 
@@ -63,8 +68,8 @@ export function GrantsClient({
           Role grants
         </h1>
         <p className="mt-3 max-w-xl text-[var(--ink-soft)]">
-          Toggle which bots each role may open. In-memory for now — resets to
-          the locked packs on cold start.
+          Default bots for each role. You can still override one person at a
+          time under People.
         </p>
       </header>
 
@@ -113,7 +118,7 @@ export function GrantsClient({
                   {bot.summary}
                 </div>
                 <div className="mt-2 text-[11px] uppercase tracking-[0.12em] text-[var(--ink-soft)]">
-                  Pack: {ROLE_LABELS[bot.rolePack]} · {bot.id}
+                  Pack: {packLabel(bot.rolePack)} · {bot.id}
                 </div>
               </div>
               <label className="flex shrink-0 cursor-pointer items-center gap-2 pt-1 text-sm font-semibold">

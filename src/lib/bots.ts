@@ -1,119 +1,121 @@
 import type { Bot, BotId, Role, TeamRole } from "./types";
 
-/** Role-pack bots for Team Assist (hosted under Dave's owner seat). */
+/**
+ * Named company bots Dave uses day to day.
+ * Psalm (personal) is intentionally omitted.
+ */
 export const BOT_CATALOG: Bot[] = [
   {
-    id: "sales-lead-crm",
-    name: "Lead & CRM Checklist",
-    summary: "Qualify leads, keep JobTread CRM current, and avoid unconfirmed promises.",
+    id: "don",
+    name: "Don · Chief of Staff",
+    summary: "Dave's main assistant for priorities and follow-ups.",
+    rolePack: "owner",
+    sopRefs: ["Owner seat"],
+  },
+  {
+    id: "sam",
+    name: "Sam · Sales Manager",
+    summary: "Sales pipeline, leads, proposals, and follow-up.",
     rolePack: "sales",
-    sopRefs: ["SOP 01–05", "Sales Operations Manual"],
+    sopRefs: ["Sales Operations", "SOP 01–06"],
   },
   {
-    id: "sales-estimate-coach",
-    name: "Estimate & Proposal Coach",
-    summary: "Coach estimates and proposals at ≥65% GP; escalate margin cuts to Dave.",
-    rolePack: "sales",
-    sopRefs: ["SOP 04", "Sales Framework", "CoS Playbook"],
+    id: "frank",
+    name: "Frank · Project Manager",
+    summary: "Active jobs from contract through closeout.",
+    rolePack: "pm",
+    sopRefs: ["PM SOP", "SOP 11–16"],
   },
   {
-    id: "sales-design-handoff",
-    name: "Sales → Design Handoff",
-    summary: "Complete the sales-to-design handoff package (Steps 1–4) before design owns the client.",
-    rolePack: "sales",
-    sopRefs: ["SOP 06"],
+    id: "sked",
+    name: "Sked · Production Scheduler",
+    summary: "Production schedule, crew and sub capacity, and slipping jobs.",
+    rolePack: "pm",
+    sopRefs: ["Production schedule"],
   },
   {
-    id: "design-selections",
-    name: "Selections & Specs",
-    summary: "Selections, specs, and production-ready package guidance after Client Won.",
-    rolePack: "design",
-    sopRefs: ["Interior Designer SOP", "SOP 07–10"],
-  },
-  {
-    id: "design-preprod-co",
-    name: "Preproduction Change Orders",
-    summary: "Initial design/selection COs in preproduction — no verbal-only approvals.",
-    rolePack: "design",
-    sopRefs: ["Interior Designer SOP", "Change Order SOP"],
-  },
-  {
-    id: "design-production-handoff",
-    name: "Design → Production Handoff",
-    summary: "Design-to-production handoff checklist before PM owns the job.",
-    rolePack: "design",
-    sopRefs: ["SOP 11"],
-  },
-  {
-    id: "admin-intake",
-    name: "Intake & Assign",
-    summary: "Lead intake, CRM entry, and assigning Interior Designer & PM in JobTread.",
-    rolePack: "admin",
-    sopRefs: ["Admin SOP", "SOP 06/11 assign steps"],
-  },
-  {
-    id: "admin-invoicing",
-    name: "Invoicing & Closeout",
-    summary: "Deposits, progress/final billing, SOP 15 closeout — never Close with open balance.",
-    rolePack: "admin",
-    sopRefs: ["Admin SOP", "SOP 15"],
-  },
-  {
-    id: "admin-messaging",
-    name: "Office Messaging",
-    summary: "Customer-thread invite list and visibility rules (no field on pricing threads).",
-    rolePack: "admin",
-    sopRefs: ["Process Note: Customer Messaging"],
-  },
-  {
-    id: "admin-ads-ops",
-    name: "Ads Ops",
-    summary: "Facebook Ads operations without payment-settings access.",
-    rolePack: "admin",
-    sopRefs: ["Facebook Ad Management SOP"],
-  },
-  {
-    id: "admin-job-costing",
-    name: "Job Costing",
-    summary: "SOP 15A / Penny path — job financial closeout and cost reporting under Admin pack.",
+    id: "penny",
+    name: "Penny · Job Costing Manager",
+    summary: "Budget vs. actual per job and closeout costing.",
     rolePack: "admin",
     sopRefs: ["SOP 15A"],
   },
   {
-    id: "pm-construction",
-    name: "Construction / JobTread",
-    summary: "Schedule, logs, POs, budget, and JobTread currency through active construction.",
-    rolePack: "pm",
-    sopRefs: ["PM SOP", "SOP 11–14"],
+    id: "carl",
+    name: "Carl · Controller",
+    summary: "Cash flow, AR/AP, P&L, payroll reconciliation, and tax deadlines.",
+    rolePack: "owner",
+    sopRefs: ["Owner finance"],
   },
   {
-    id: "pm-construction-co",
-    name: "Construction Change Orders",
-    summary: "Construction-phase COs — no extra work without signed CO unless ownership authorizes.",
-    rolePack: "pm",
-    sopRefs: ["Change Order SOP", "PM SOP"],
+    id: "claire",
+    name: "Claire · Customer Relations",
+    summary: "Client communication, follow-ups, reviews, referrals, and warranty touchpoints.",
+    rolePack: "admin",
+    sopRefs: ["Customer messaging"],
   },
   {
-    id: "pm-health-warranty",
-    name: "Weekly Health & Warranty",
-    summary: "Weekly job health reports and warranty follow-through after closeout.",
-    rolePack: "pm",
-    sopRefs: ["PM SOP", "SOP 15–16"],
+    id: "max",
+    name: "Max · Marketing Manager",
+    summary: "Social media, website, ads, and lead sources.",
+    rolePack: "admin",
+    sopRefs: ["Ads ops"],
+  },
+  {
+    id: "sophie",
+    name: "Sophie · SOP & Compliance",
+    summary: "SOPs, KPIs, and compliance guidance for the whole team.",
+    rolePack: "admin",
+    sopRefs: ["SOP library"],
+  },
+  {
+    id: "rec",
+    name: "Rec · Recordings Manager",
+    summary: "Pocket and Zoom recordings into notes and summaries.",
+    rolePack: "owner",
+    sopRefs: ["Owner recordings"],
+  },
+  {
+    id: "lex",
+    name: "Lex · Legal Assistant",
+    summary: "Contracts, change orders, subcontractor agreements, and legal notices.",
+    rolePack: "owner",
+    sopRefs: ["Owner legal"],
+  },
+  {
+    id: "ty",
+    name: "Ty · IT Support",
+    summary: "Computers, printers, accounts, logins, and app connections.",
+    rolePack: "admin",
+    sopRefs: ["IT support"],
   },
 ];
 
-/** Default role → bot grants (Dave can tweak on /admin/grants; in-memory for MVP). */
+/** Role defaults from the Dec 9 access map (Dave can override per person). */
 export const DEFAULT_GRANTS: Record<TeamRole, BotId[]> = {
-  sales: ["sales-lead-crm", "sales-estimate-coach", "sales-design-handoff"],
-  design: ["design-selections", "design-preprod-co", "design-production-handoff"],
-  admin: [
-    "admin-intake",
-    "admin-invoicing",
-    "admin-messaging",
-    "admin-ads-ops",
-    "admin-job-costing",
-  ],
-  pm: ["pm-construction", "pm-construction-co", "pm-health-warranty"],
+  sales: ["sam", "claire", "sophie", "ty"],
+  design: ["frank", "claire", "sophie", "ty"],
+  admin: ["sked", "frank", "claire", "penny", "max", "sophie", "ty"],
+  pm: ["sked", "frank", "claire", "penny", "sophie", "ty"],
+  field: ["sophie", "ty"],
+};
+
+/** Old SOP bot URLs → named bots. */
+export const LEGACY_BOT_ALIASES: Record<string, BotId> = {
+  "sales-lead-crm": "sam",
+  "sales-estimate-coach": "sam",
+  "sales-design-handoff": "sam",
+  "design-selections": "frank",
+  "design-preprod-co": "frank",
+  "design-production-handoff": "frank",
+  "admin-intake": "claire",
+  "admin-invoicing": "penny",
+  "admin-messaging": "claire",
+  "admin-ads-ops": "max",
+  "admin-job-costing": "penny",
+  "pm-construction": "frank",
+  "pm-construction-co": "frank",
+  "pm-health-warranty": "frank",
 };
 
 export const ROLE_LABELS: Record<Role, string> = {
@@ -121,21 +123,36 @@ export const ROLE_LABELS: Record<Role, string> = {
   design: "Design",
   admin: "Admin",
   pm: "Project Manager",
+  field: "Field",
   dave: "Dave (Owner)",
   pending: "Awaiting access",
 };
 
 export const ROLE_BLURBS: Record<Role, string> = {
-  sales: "Leads, estimates ≥65% GP, and sales-to-design handoff.",
-  design: "Selections, preproduction COs, and production handoff.",
-  admin: "Intake, invoicing, messaging, ads ops, and Job Costing.",
-  pm: "Construction JobTread, COs, weekly health & warranty.",
-  dave: "Owner: grants, margin exceptions, full bot list.",
+  sales: "Sam for pipeline work, plus Claire, Sophie, and Ty.",
+  design: "Frank for production handoff, plus Claire, Sophie, and Ty.",
+  admin: "Sked, Frank, Claire, Penny, Max, Sophie, and Ty.",
+  pm: "Sked, Frank, Claire, Penny, Sophie, and Ty.",
+  field: "Sophie for SOPs and Ty for IT help.",
+  dave: "Owner: all company bots, people approval, and grants.",
   pending: "Dave must approve your account before bots unlock.",
 };
 
-export const TEAM_ROLES: TeamRole[] = ["sales", "design", "admin", "pm"];
+export const TEAM_ROLES: TeamRole[] = [
+  "sales",
+  "design",
+  "admin",
+  "pm",
+  "field",
+];
+
+export function resolveBotId(id: string): BotId | undefined {
+  if (BOT_CATALOG.some((b) => b.id === id)) return id as BotId;
+  return LEGACY_BOT_ALIASES[id];
+}
 
 export function getBot(id: string): Bot | undefined {
-  return BOT_CATALOG.find((b) => b.id === id);
+  const resolved = resolveBotId(id);
+  if (!resolved) return undefined;
+  return BOT_CATALOG.find((b) => b.id === resolved);
 }

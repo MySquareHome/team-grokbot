@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { botsForRole } from "@/lib/grants";
+import { botsForUser } from "@/lib/grants";
 import { getSession } from "@/lib/session";
 import { userCanAccessApp } from "@/lib/users";
 
@@ -17,8 +17,8 @@ export async function GET() {
     });
   }
 
-  // Non-Dave never get a full catalog dump — only their grants.
-  const bots = botsForRole(user.role);
+  // Non-Dave never get a full catalog dump — only their effective grants.
+  const bots = botsForUser(user);
   return NextResponse.json({
     role: user.role,
     bots,

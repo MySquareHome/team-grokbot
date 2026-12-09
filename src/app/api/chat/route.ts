@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getBot } from "@/lib/bots";
-import { roleMayUseBot } from "@/lib/grants";
+import { getBot, resolveBotId } from "@/lib/bots";
+import { userMayUseBot } from "@/lib/grants";
 import { invokeBotProxy } from "@/lib/proxy";
 import { takeToken } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
@@ -56,12 +56,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const botId = body.botId as BotId | undefined;
+  const botId = resolveBotId(String(body.botId ?? "")) as BotId | undefined;
   if (!botId || !getBot(botId)) {
     return NextResponse.json({ error: "Unknown bot" }, { status: 404 });
   }
 
-  if (!roleMayUseBot(user.role, botId)) {
+  if (!userMayUseBot(user, botId)) {
     return NextResponse.json(
       {
         error: "That bot isn't available to your role",
