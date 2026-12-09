@@ -24,6 +24,7 @@ export function UsersAdminClient({
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [roleDrafts, setRoleDrafts] = useState<Record<string, TeamRole>>({});
+  const [nameDrafts, setNameDrafts] = useState<Record<string, string>>({});
 
   const pendingUsers = useMemo(
     () => users.filter((u) => u.status === "pending" || u.role === "pending"),
@@ -128,6 +129,39 @@ export function UsersAdminClient({
     });
   }
 
+  function saveDisplayName(user: ManagedUser) {
+    const displayName = (nameDrafts[user.id] ?? user.displayName).trim();
+    setMessage(null);
+    startTransition(async () => {
+      const res = await fetch("/api/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "set_display_name",
+          userId: user.id,
+          displayName,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.error || "Could not update preferred name");
+        return;
+      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === user.id
+            ? {
+                ...u,
+                displayName: data.user.displayName,
+                name: data.user.name ?? u.name,
+              }
+            : u,
+        ),
+      );
+      setMessage(`Updated preferred name for @${user.username}.`);
+    });
+  }
+
   function clearOverrides(user: ManagedUser) {
     setMessage(null);
     startTransition(async () => {
@@ -184,8 +218,23 @@ export function UsersAdminClient({
                       (@{user.username})
                     </span>
                   </div>
-                  <div className="mt-1 text-sm text-[var(--ink-soft)]">
-                    Prefers: {user.displayName}
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <label className="sr-only" htmlFor={`pref-${user.id}`}>
+                      Preferred first name
+                    </label>
+                    <input
+                      id={`pref-${user.id}`}
+                      className="input max-w-[10rem] py-2"
+                      value={nameDrafts[user.id] ?? user.displayName}
+                      disabled={pending}
+                      onChange={(e) =>
+                        setNameDrafts((prev) => ({
+                          ...prev,
+                          [user.id]: e.target.value,
+                        }))
+                      }
+                      placeholder="Preferred first name"
+                    />
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -211,7 +260,12 @@ export function UsersAdminClient({
                     type="button"
                     className="btn-primary"
                     disabled={pending}
-                    onClick={() => approve(user)}
+                    onClick={() =>
+                      approve({
+                        ...user,
+                        displayName: nameDrafts[user.id] ?? user.displayName,
+                      })
+                    }
                   >
                     Approve
                   </button>
@@ -245,6 +299,31 @@ export function UsersAdminClient({
                     <div className="mt-1 text-sm text-[var(--ink-soft)]">
                       {ROLE_LABELS[user.role]} · {user.name}
                     </div>
+                    {user.role !== "dave" &&
+                    /^u-[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(user.id) ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <input
+                          className="input max-w-[10rem] py-2"
+                          value={nameDrafts[user.id] ?? user.displayName}
+                          disabled={pending}
+                          onChange={(e) =>
+                            setNameDrafts((prev) => ({
+                              ...prev,
+                              [user.id]: e.target.value,
+                            }))
+                          }
+                          aria-label={`Preferred first name for ${user.username}`}
+                        />
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          disabled={pending}
+                          onClick={() => saveDisplayName(user)}
+                        >
+                          Save name
+                        </button>
+                      </div>
+                    ) : null}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {user.role !== "dave" ? (

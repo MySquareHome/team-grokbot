@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
+import { PreferredNameEditor } from "@/components/PreferredNameEditor";
 import { ROLE_BLURBS, ROLE_LABELS } from "@/lib/bots";
 import { botsForUser } from "@/lib/grants";
 import { getSession } from "@/lib/session";
@@ -126,6 +127,11 @@ export default async function HomePage({
             </Link>
           </div>
         )}
+
+        {/* Registered accounts (not bootstrap seeds) can fix the greeting. */}
+        {/^u-[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(user.id) ? (
+          <PreferredNameEditor initialDisplayName={user.displayName} />
+        ) : null}
       </main>
     </div>
   );

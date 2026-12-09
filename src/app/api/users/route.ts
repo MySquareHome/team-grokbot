@@ -5,6 +5,7 @@ import {
   approveUser,
   listManagedUsers,
   setUserStatus,
+  updateDisplayName,
 } from "@/lib/users";
 import type { AccountStatus, TeamRole } from "@/lib/types";
 
@@ -31,7 +32,7 @@ export async function PATCH(req: Request) {
 
   let body: {
     userId?: string;
-    action?: "approve" | "set_status";
+    action?: "approve" | "set_status" | "set_display_name";
     role?: string;
     displayName?: string;
     status?: AccountStatus;
@@ -53,6 +54,14 @@ export async function PATCH(req: Request) {
         return NextResponse.json({ error: "status must be pending or active" }, { status: 400 });
       }
       const user = await setUserStatus(userId, body.status);
+      return NextResponse.json({ user });
+    }
+
+    if (body.action === "set_display_name") {
+      const user = await updateDisplayName({
+        userId,
+        displayName: body.displayName ?? "",
+      });
       return NextResponse.json({ user });
     }
 

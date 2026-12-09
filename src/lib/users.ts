@@ -472,6 +472,49 @@ export async function approveUser(input: {
   return rowToManaged(updated[0]);
 }
 
+export async function updateDisplayName(input: {
+  userId: string;
+  displayName: string;
+}): Promise<SessionUser> {
+  if (SEED_BY_ID.has(input.userId)) {
+    throw new AuthError(
+      "Bootstrap accounts keep a fixed preferred name.",
+      "invalid_input",
+    );
+  }
+
+  const trimmed = input.displayName.trim();
+  if (trimmed.length < 1 || trimmed.length > 64) {
+    throw new AuthError(
+      "Preferred first name must be 1–64 characters.",
+      "invalid_input",
+    );
+  }
+
+  await ensureUserColumns();
+  const rows = await sql<DbUserRow>(
+    `select id, username, name, display_name, role, status, password_hash, created_at
+     from app_users where id = $1 limit 1`,
+    [input.userId],
+  );
+  const row = rows[0];
+  if (!row) throw new AuthError("User not found.", "user_not_found");
+
+  const displayName = normalizeDisplayName(trimmed, row.name);
+  await sql(`update app_users set display_name = $1 where id = $2`, [
+    displayName,
+    row.id,
+  ]);
+
+  const updated = await sql<DbUserRow>(
+    `select id, username, name, display_name, role, status, password_hash, created_at
+     from app_users where id = $1 limit 1`,
+    [row.id],
+  );
+  if (!updated[0]) throw new AuthError("User not found.", "user_not_found");
+  return rowToSession(updated[0]);
+}
+
 export async function setUserStatus(
   userId: string,
   status: AccountStatus,
