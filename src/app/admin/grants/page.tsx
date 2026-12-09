@@ -10,7 +10,7 @@ import { listManagedUsers } from "@/lib/users";
 export default async function GrantsPage() {
   const user = await getSession();
   if (!user) redirect("/");
-  if (user.role !== "dave") redirect("/home?notice=bot-denied");
+  if (user.role !== "dave") redirect("/home?notice=admin-only");
 
   const users = await listManagedUsers();
 

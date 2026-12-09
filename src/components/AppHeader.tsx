@@ -8,7 +8,7 @@ import type { SessionUser } from "@/lib/types";
 export function AppHeader({ user }: { user: SessionUser }) {
   const router = useRouter();
   const pathname = usePathname();
-  const onGrants = pathname.startsWith("/admin/grants");
+  const onAdmin = pathname.startsWith("/admin");
   const onHome = pathname === "/home" || pathname.startsWith("/chat");
 
   async function logout() {
@@ -32,16 +32,16 @@ export function AppHeader({ user }: { user: SessionUser }) {
         <nav className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/home"
-            className={`btn-ghost ${onHome && !onGrants ? "bg-[var(--teal-soft)] text-[var(--teal-deep)]" : ""}`}
+            className={`btn-ghost ${onHome && !onAdmin ? "bg-[var(--teal-soft)] text-[var(--teal-deep)]" : ""}`}
           >
             Bots
           </Link>
           {user.role === "dave" && (
             <Link
-              href="/admin/grants"
-              className={`btn-ghost ${onGrants ? "bg-[var(--teal-soft)] text-[var(--teal-deep)]" : ""}`}
+              href="/admin"
+              className={`btn-ghost ${onAdmin ? "bg-[var(--teal-soft)] text-[var(--teal-deep)]" : ""}`}
             >
-              Grants
+              Admin
             </Link>
           )}
           <div className="mx-1 hidden h-6 w-px bg-[var(--line)] sm:block" />
