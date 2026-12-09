@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { ROLE_BLURBS, ROLE_LABELS } from "@/lib/bots";
-import { botsForRole } from "@/lib/grants";
+import { botsForUser } from "@/lib/grants";
 import { getSession } from "@/lib/session";
 import { userCanAccessApp } from "@/lib/users";
 
@@ -16,7 +16,7 @@ export default async function HomePage({
 
   const { notice } = await searchParams;
   const pending = !userCanAccessApp(user);
-  const bots = pending ? [] : botsForRole(user.role);
+  const bots = pending ? [] : botsForUser(user);
 
   return (
     <div className="atmosphere min-h-screen">

@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
-import { BOT_CATALOG } from "@/lib/bots";
+import { BOT_CATALOG, TEAM_ROLES } from "@/lib/bots";
 import {
+  clearUserOverrides,
   getGrantsSnapshot,
+  getUserOverridesSnapshot,
   resetGrants,
   setRoleGrants,
+  setUserBotOverride,
   toggleGrant,
 } from "@/lib/grants";
 import { getSession } from "@/lib/session";
 import type { BotId, TeamRole } from "@/lib/types";
-
-const ROLE_KEYS: TeamRole[] = ["sales", "design", "admin", "pm"];
 
 export async function GET() {
   const user = await getSession();
@@ -25,6 +26,7 @@ export async function GET() {
 
   return NextResponse.json({
     grants: getGrantsSnapshot(),
+    userOverrides: getUserOverridesSnapshot(),
     catalog: BOT_CATALOG,
   });
 }
@@ -42,11 +44,17 @@ export async function PUT(req: Request) {
   }
 
   let body: {
-    action?: "toggle" | "set" | "reset";
+    action?:
+      | "toggle"
+      | "set"
+      | "reset"
+      | "toggle_user"
+      | "clear_user";
     role?: string;
     botId?: string;
-    enabled?: boolean;
+    enabled?: boolean | null;
     botIds?: string[];
+    userId?: string;
   };
   try {
     body = await req.json();
@@ -56,11 +64,46 @@ export async function PUT(req: Request) {
 
   if (body.action === "reset") {
     resetGrants();
-    return NextResponse.json({ grants: getGrantsSnapshot() });
+    return NextResponse.json({
+      grants: getGrantsSnapshot(),
+      userOverrides: getUserOverridesSnapshot(),
+    });
+  }
+
+  if (body.action === "clear_user") {
+    const userId = body.userId?.trim();
+    if (!userId) {
+      return NextResponse.json({ error: "userId required" }, { status: 400 });
+    }
+    clearUserOverrides(userId);
+    return NextResponse.json({
+      grants: getGrantsSnapshot(),
+      userOverrides: getUserOverridesSnapshot(),
+    });
+  }
+
+  if (body.action === "toggle_user") {
+    const userId = body.userId?.trim();
+    const botId = body.botId as BotId | undefined;
+    if (!userId || !botId) {
+      return NextResponse.json(
+        { error: "userId and botId required" },
+        { status: 400 },
+      );
+    }
+    const enabled =
+      body.enabled === null || body.enabled === undefined
+        ? null
+        : Boolean(body.enabled);
+    setUserBotOverride(userId, botId, enabled);
+    return NextResponse.json({
+      grants: getGrantsSnapshot(),
+      userOverrides: getUserOverridesSnapshot(),
+    });
   }
 
   const role = body.role as TeamRole | undefined;
-  if (!role || !ROLE_KEYS.includes(role)) {
+  if (!role || !TEAM_ROLES.includes(role)) {
     return NextResponse.json({ error: "Invalid role" }, { status: 400 });
   }
 
@@ -72,5 +115,8 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   }
 
-  return NextResponse.json({ grants: getGrantsSnapshot() });
+  return NextResponse.json({
+    grants: getGrantsSnapshot(),
+    userOverrides: getUserOverridesSnapshot(),
+  });
 }

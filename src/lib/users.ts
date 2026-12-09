@@ -158,7 +158,13 @@ function normalizeDisplayName(raw: string | undefined | null, fallback: string):
 }
 
 function isTeamRole(value: string): value is TeamRole {
-  return value === "sales" || value === "design" || value === "admin" || value === "pm";
+  return (
+    value === "sales" ||
+    value === "design" ||
+    value === "admin" ||
+    value === "pm" ||
+    value === "field"
+  );
 }
 
 function toSession(user: {
@@ -235,7 +241,7 @@ async function ensureUserColumns(): Promise<void> {
     await sql(`
       alter table app_users
         add constraint app_users_role_check
-        check (role in ('sales', 'design', 'admin', 'pm', 'dave', 'pending'))
+        check (role in ('sales', 'design', 'admin', 'pm', 'field', 'dave', 'pending'))
     `).catch(() => undefined);
     await sql(`
       alter table app_users
@@ -424,7 +430,10 @@ export async function approveUser(input: {
   displayName?: string;
 }): Promise<ManagedUser> {
   if (!isTeamRole(input.role)) {
-    throw new AuthError("Pick sales, design, admin, or pm.", "invalid_role");
+    throw new AuthError(
+      "Pick sales, design, admin, project manager, or field.",
+      "invalid_role",
+    );
   }
   if (SEED_BY_ID.has(input.userId)) {
     throw new AuthError("Bootstrap accounts already have a fixed role.", "invalid_role");

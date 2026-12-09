@@ -9,7 +9,7 @@ import type { BotId, ChatMessage, ChatProxyResult, Role } from "./types";
  * LIVE path: server-only OWNER_AGENT_SDK_TOKEN calls Dave's hosted Agent SDK
  * role-pack deployments (msh-sales / msh-design / msh-admin / msh-pm).
  *
- * MOCK path: SOP-aligned coaching replies when live is off or unavailable.
+ * MOCK path: coaching replies when live is off or unavailable.
  */
 export async function invokeBotProxy(opts: {
   botId: BotId;
@@ -52,17 +52,17 @@ export async function invokeBotProxy(opts: {
   const prompt = lastUser?.content?.trim() || "(empty)";
 
   const reply = [
-    `**${bot.name}** (sample response · owner-seat proxy stub)`,
+    `**${bot.name}**`,
     ``,
-    `You're chatting as **${opts.role}**. This reply is mocked — set GROKBOT_LIVE_INVOKE=1 and deploy role-pack bots to go live.`,
+    `You're chatting as **${opts.role}**.`,
     ``,
     `**Your question:** ${prompt}`,
     ``,
-    `**SOP anchors:** ${bot.sopRefs.join("; ")}`,
+    `**Anchors:** ${bot.sopRefs.join("; ")}`,
     ``,
     coachingBlurb(opts.botId, opts.role),
     ``,
-    `Hard rules: no inventing permissions; escalate money / margin (<65%) to Dave; JobTread is system of record; Archive docs are never live policy.`,
+    `Hard rules: stay inside your allowlist; escalate money / margin / legal to Dave; JobTread is system of record.`,
   ].join("\n");
 
   return {
@@ -75,34 +75,18 @@ export async function invokeBotProxy(opts: {
 
 function coachingBlurb(botId: BotId, role: Role): string {
   const tips: Partial<Record<BotId, string>> = {
-    "sales-lead-crm":
-      "Keep Lead Source filled, own the lead until transfer, and never promise price/start/duration you haven't confirmed.",
-    "sales-estimate-coach":
-      "Target ≥65% GP. Document Dave's OK in JobTread before any margin exception.",
-    "sales-design-handoff":
-      "Finish handoff Steps 1–4; stay cc'd until the first design meeting.",
-    "design-selections":
-      "Own the client after 50% deposit / Client Won; keep truth in JobTread, not only personal email.",
-    "design-preprod-co":
-      "Initial design/selection COs only in preproduction — no verbal-only approvals.",
-    "design-production-handoff":
-      "Ship a production-ready package; post-handoff you clarify/substitute, PM owns the job.",
-    "admin-intake":
-      "Intake → CRM → assign Interior Designer & PM in JobTread.",
-    "admin-invoicing":
-      "Invoice/closeout per SOP 15. Never Close a job with an open balance.",
-    "admin-messaging":
-      "Invite Customer + Dave + Toni + Estimator + relevant sales/design. Never field. Turn OFF Visible to Internal roles.",
-    "admin-ads-ops":
-      "Run ads ops only — no payment-settings access.",
-    "admin-job-costing":
-      "Job Costing (SOP 15A) is included in the Admin pack for Team Grokbot. Financial record changes escalate to Owner.",
-    "pm-construction":
-      "Keep schedule, logs, photos, POs, budget current in JobTread.",
-    "pm-construction-co":
-      "No additional work without a signed CO unless ownership authorizes.",
-    "pm-health-warranty":
-      "Weekly health reports + warranty follow-through after closeout support.",
+    don: "Protect Dave's priorities, track follow-ups, and escalate only what needs the owner.",
+    sam: "Own the pipeline: qualify leads, keep CRM current, and hold ≥65% GP unless Dave approves.",
+    frank: "Keep active jobs current in JobTread from contract through closeout.",
+    sked: "Watch crew/sub capacity and flag slipping jobs early.",
+    penny: "Compare budget vs. actual; never Close a job with an open balance.",
+    carl: "Cash, AR/AP, P&L, and tax deadlines stay with the owner seat.",
+    claire: "Client threads stay clear and kind; invite the right people, not field staff on pricing.",
+    max: "Ads and lead sources without payment-settings access.",
+    sophie: "Point people to live SOPs and KPIs; Archive docs are never live policy.",
+    rec: "Turn recordings into notes and action items for Dave.",
+    lex: "Contracts, COs, and legal notices — escalate gray areas to counsel/Dave.",
+    ty: "Help with devices, logins, and app connections without sharing secrets in chat.",
   };
 
   return tips[botId] ?? `Stay inside the ${role} allowlist and escalate edge cases to Dave.`;
